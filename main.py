@@ -217,9 +217,15 @@ def _find_factor(n):
     factor, state = _brent(n, cap_r=2048)
     if factor:
         return factor
-    factor, base = _pm1(n, stages[1:], base)
-    if factor:
-        return factor
+    # Deeper p-1 stages cost milliseconds of pow(); they only pay when
+    # the remaining Brent walk is expected to be long, which needs a
+    # large n.  For n below 2^44 the capped walk already showed the
+    # small factor is not tiny, so the other factor is bounded and
+    # resuming Brent is the cheaper finish.
+    if n > 1 << 44:
+        factor, base = _pm1(n, stages[1:], base)
+        if factor:
+            return factor
     factor, _ = _brent(n, state=state)
     return factor
 
